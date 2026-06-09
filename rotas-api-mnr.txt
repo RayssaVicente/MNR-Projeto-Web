@@ -1,0 +1,18 @@
+APIs QUE VOCÊ PODE FAZER AGORA
+Alunos
+POST /alunos
+GET /alunos
+PUT /alunos/{id}
+DELETE /alunos/{id}
+Responsáveis
+POST /responsaveis
+GET /responsaveis
+Presença
+POST /presenca
+GET /presencas
+Notificações
+GET /notificacoes
+ESP32
+POST /esp32/status
+POST /esp32/leitura
+POST /esp32/cadastro-digital
