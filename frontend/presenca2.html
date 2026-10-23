@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Lista de Presença · Merenda</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+      <link rel="stylesheet" href="./css/style.css">
+
+</head>
+<body>
+<div class="shell">
+    <header class="topbar">
+        <div class="brand">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M24 6 C14 6 6 13 6 24 C6 33 12 40 20 42"/>
+                <path d="M24 10 C16.5 10 10 16 10 24 C10 31 14.5 36.5 21 39"/>
+                <path d="M24 14 C19 14 14 18 14 24 C14 29 17 33 21.5 35"/>
+                <path d="M24 18 C21 18 18 20.5 18 24 C18 27 20 29.5 22.5 31"/>
+                <path d="M30 8 C38 11 42 17 42 24 C42 30 39 35 34 38"/>
+                <path d="M28 12 C34 14.5 37 19 37 24 C37 29 34.5 32.5 31 35"/>
+                <path d="M26 16 C30 17.5 32 20.5 32 24 C32 27.5 30 30.5 27 32"/>
+            </svg>
+            <div>
+                Sistema de Presença
+                <span class="brand-text-sub">Controle biométrico</span>
+            </div>
+        </div>
+        <nav class="nav-links">
+                <a href="cadastro2.html">Cadastro</a>
+            <a href="presenca2.html">Presença</a>
+        </nav>
+    </header>
+
+    <main class="main">
+        <div class="page-wrap">
+            <div class="page-head">
+                <div>
+                    <span class="eyebrow">Controle de merenda</span>
+                    <h1>Lista de presença</h1>
+                </div>
+                <div class="live-indicator"><span class="dot"></span> Atualiza a cada 5s</div>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-card">
+                    <span class="stat-label">Total de alunos</span>
+                    <span class="stat-value" id="statTotal">—</span>
+                </div>
+                <div class="stat-card stat-success">
+                    <span class="stat-label">Merenda servida</span>
+                    <span class="stat-value" id="statPresentes">—</span>
+                </div>
+                <div class="stat-card stat-pending">
+                    <span class="stat-label">Pendentes</span>
+                    <span class="stat-value" id="statPendentes">—</span>
+                </div>
+            </div>
+
+            <div class="list-card">
+                <table class="roster">
+                    <thead>
+                        <tr>
+                            <th>Aluno</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaAlunos"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    const API_BASE = "http://192.168.0.103:8000";
+
+    async function carregarLista() {
+    try {
+        // 1. Busca todos os alunos cadastrados
+        const respAlunos = await fetch(`${API_BASE}/alunos-ordenados`);
+        const alunos = await respAlunos.json();
+
+        // // 2. Busca apenas os IDs de quem marcou presença HOJE
+        const respPresencas = await fetch(`${API_BASE}/presencas-hoje`);
+        const presentesIds = await respPresencas.json(); 
+
+        const tbody = document.getElementById("listaAlunos");
+        tbody.innerHTML = "";
+
+        let presentesCount = 0;
+
+        alunos.forEach(aluno => {
+            // Verifica se o ID do aluno está na lista de quem marcou presença
+            const estaPresente = presentesIds.includes(aluno.id);
+            if (estaPresente) presentesCount++;
+
+            const statusClass = estaPresente ? "presente" : "pendente";
+            const statusText = estaPresente ? "Presente" : "Pendente";
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>${aluno.nome}</td>
+                    <td><span class="badge ${estaPresente ? 'bg-success' : 'bg-secondary'}">${statusText}</span></td>
+                </tr>`;
+        });
+
+        // ATUALIZAÇÃO DOS CARDS DE ESTATÍSTICA
+        document.getElementById("statTotal").textContent = alunos.length;
+        document.getElementById("statPresentes").textContent = presentesCount;
+        document.getElementById("statPendentes").textContent = alunos.length - presentesCount;
+
+    } catch (err) {
+        console.error("Erro ao carregar lista:", err);
+    }
+}
+
+    // Carrega a lista ao abrir a página
+    carregarLista();
+
+    setInterval(carregarLista, 5000);
+</script>
+</body>
+</html>

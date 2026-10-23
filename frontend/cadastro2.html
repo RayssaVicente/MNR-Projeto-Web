@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cadastrar Aluno · Sistema de Presença</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div class="shell">
+    <header class="topbar">
+        <div class="brand">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M24 6 C14 6 6 13 6 24 C6 33 12 40 20 42"/>
+                <path d="M24 10 C16.5 10 10 16 10 24 C10 31 14.5 36.5 21 39"/>
+                <path d="M24 14 C19 14 14 18 14 24 C14 29 17 33 21.5 35"/>
+                <path d="M24 18 C21 18 18 20.5 18 24 C18 27 20 29.5 22.5 31"/>
+                <path d="M30 8 C38 11 42 17 42 24 C42 30 39 35 34 38"/>
+                <path d="M28 12 C34 14.5 37 19 37 24 C37 29 34.5 32.5 31 35"/>
+                <path d="M26 16 C30 17.5 32 20.5 32 24 C32 27.5 30 30.5 27 32"/>
+            </svg>
+            <div>
+                Sistema de Presença
+                <span class="brand-text-sub">Controle biométrico</span>
+            </div>
+        </div>
+        <nav class="nav-links">
+            <a href="cadastro2.html">Cadastro</a>
+            <a href="presenca2.html">Presença</a>
+        </nav>
+    </header>
+
+    <main class="main">
+        <div class="register-card">
+            <div class="card-head">
+                <span class="eyebrow">Novo registro</span>
+                <h1>Cadastrar aluno</h1>
+                <p class="sub">Informe o nome do aluno. O ID da digital é atribuído automaticamente — na sequência, posicione o dedo no leitor para concluir o cadastro.</p>
+            </div>
+
+            <form id="formCadastro" class="form">
+                <label class="field">
+                    <span class="field-label">Nome do aluno</span>
+                    <input class="field-input" type="text" id="nome" placeholder="Ex: Rayssa Vicente" required>
+                </label>
+
+                <label class="field">
+                    <span class="field-label">ID da digital <span class="field-hint">atribuído automaticamente</span></span>
+                    <div class="id-display">
+                        <span class="id-prefix">ID</span>
+                        <input class="field-input id-input" type="number" id="digital_id" required>
+                    </div>
+                </label>
+
+                <label class="field">
+                    <span class="field-label">Nome do responsável</span>
+                    <input class="field-input" type="text" id="nome_responsavel" placeholder="Ex: Maria Silva" required>
+                </label>
+
+                <label class="field">
+                    <span class="field-label">WhatsApp do responsável</span>
+                    <input class="field-input" type="tel" id="telefone_responsavel" placeholder="(00) 99999-9999" required>
+                </label>
+
+                
+                <label class="field">
+                    <span class="field-label">Parentesco</span>
+                    <select class="field-input" id="parentesco" required>
+                        <option value="" disabled selected>Selecione o parentesco</option>
+                        <option value="pai">Pai</option>
+                        <option value="mae">Mãe</option>
+                        <option value="responsavel_legal">Responsável Legal</option>
+                        <option value="outro">Outro</option>
+                    </select>
+                </label>
+
+                <button type="submit" class="btn-primary">
+                    <span>Iniciar cadastro</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                </button>
+            </form>
+
+            <div class="scan-status" id="scanStatus" hidden>
+                <div class="scan-ring">
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                        <path d="M24 10 C16.5 10 10 16 10 24 C10 31 14.5 36.5 21 39"/>
+                        <path d="M24 14 C19 14 14 18 14 24 C14 29 17 33 21.5 35"/>
+                        <path d="M24 18 C21 18 18 20.5 18 24 C18 27 20 29.5 22.5 31"/>
+                    </svg>
+                </div>
+                <p class="scan-text" id="scanText">Aguardando dedo no sensor…</p>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    const API_BASE = "http://192.168.0.103:8000";
+
+    
+
+    window.onload = async () => {
+        try {
+            const resposta = await fetch(`${API_BASE}/proximo-id`);
+            const dados = await resposta.json();
+            document.getElementById("digital_id").value = dados.proximo_id;
+            document.getElementById("digital_id").readOnly = true; // Impede o usuário de mudar
+        } catch (err) {
+            console.error("Não foi possível obter o próximo ID:", err);
+        }
+    };
+
+    document.getElementById("formCadastro").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    
+    // Coletando TODOS os dados do formulário
+    const dados = {
+        nome: document.getElementById("nome").value,
+        finger_id: parseInt(document.getElementById("digital_id").value),
+        responsavel: {
+            nome: document.getElementById("nome_responsavel").value,
+            telefone: document.getElementById("telefone_responsavel").value,
+            parentesco: document.getElementById("parentesco").value
+        }
+    };
+
+    const scanStatus = document.getElementById("scanStatus");
+    const scanText = document.getElementById("scanText");
+    scanStatus.hidden = false;
+    scanText.textContent = "Enviando dados…";
+
+    try {
+        const resposta = await fetch(`${API_BASE}/iniciar-cadastro`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(dados) // Agora enviando o objeto completo
+        });
+
+        const resultado = await resposta.json();
+        scanText.textContent = resultado.status; 
+    } catch (err) {
+        scanText.textContent = "Erro ao conectar com o servidor.";
+    }
+});
+</script>
+</body>
+</html>
