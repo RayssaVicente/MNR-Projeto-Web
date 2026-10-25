@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Depends
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
+<<<<<<< HEAD
 from database.database import get_db, SessionLocal, Base, engine 
 from models.models import Aluno, Responsavel, Presenca, Notificacao, Dispositivo
 import uvicorn
@@ -51,10 +52,19 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+=======
+from database.database import get_db, SessionLocal # SessionLocal para rotas sem Depends
+from models.models import Aluno
+import uvicorn
+
+app = FastAPI()
+
+>>>>>>> 43a516fd899629440d4fea43ef70691660a61c2b
 class CadastroSchema(BaseModel):
     nome: str
     finger_id: int
 
+<<<<<<< HEAD
 @app.on_event("startup")
 def startup():
     Base.metadata.create_all(bind=engine)
@@ -97,6 +107,17 @@ def iniciar_cadastro(data: dict, db: Session = Depends(get_db)):
     db.commit()
 
     return {"status": "Aguardando dedo no sensor…"}
+=======
+# Rota única de cadastro
+@app.post("/iniciar-cadastro")
+def iniciar_cadastro(dados: CadastroSchema, db: Session = Depends(get_db)):
+    novo_aluno = Aluno(nome=dados.nome, digital_id=dados.finger_id)
+    db.add(novo_aluno)
+    db.commit()
+    db.refresh(novo_aluno)
+    print(f"Aluno {novo_aluno.nome} cadastrado com digital {novo_aluno.digital_id}")
+    return {"status": "Aguardando dedo no sensor"}
+>>>>>>> 43a516fd899629440d4fea43ef70691660a61c2b
 
 # Rota de confirmação do ESP32
 @app.post("/confirmar-cadastro")
@@ -116,6 +137,7 @@ def confirmar_cadastro(dados: dict):
     db.close()
     return {"error": "Aluno não encontrado no banco"}
 
+<<<<<<< HEAD
 @app.get("/proximo-id")
 def proximo_id(db: Session = Depends(get_db)):
     # Busca o maior ID de digital atual no banco
@@ -177,3 +199,7 @@ if __name__ == "__main__":
 
 
 
+=======
+if __name__ == "__main__":
+    uvicorn.run(app, host="0.0.0.0", port=8000)
+>>>>>>> 43a516fd899629440d4fea43ef70691660a61c2b

@@ -10,7 +10,10 @@
     <form id="formCadastro">
         <input class="form-control mb-3" type="text" id="nome" placeholder="Nome do Aluno" required>
         <input class="form-control mb-3" type="number" id="digital_id" placeholder="ID da Digital (Ex: 1)" required>
+<<<<<<< HEAD
         
+=======
+>>>>>>> 43a516fd899629440d4fea43ef70691660a61c2b
         <button type="submit" class="btn btn-success">Iniciar Cadastro</button>
     </form>
 
@@ -22,7 +25,11 @@
                 finger_id: parseInt(document.getElementById("digital_id").value)
             };
 
+<<<<<<< HEAD
             const resposta = await fetch("http://192.168.0.103:8000/iniciar-cadastro", {
+=======
+            const resposta = await fetch("http://192.168.0.102:8000/iniciar-cadastro", {
+>>>>>>> 43a516fd899629440d4fea43ef70691660a61c2b
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(dados)
@@ -31,6 +38,7 @@
             const resultado = await resposta.json();
             alert(resultado.status); // Vai mostrar "Aguardando dedo no sensor"
         });
+<<<<<<< HEAD
 
         
         window.onload = async () => {
@@ -39,6 +47,8 @@
             document.getElementById("digital_id").value = dados.proximo_id;
             document.getElementById("digital_id").readOnly = true; // Impede o usuário de mudar
         };
+=======
+>>>>>>> 43a516fd899629440d4fea43ef70691660a61c2b
     </script>
 </body>
 </html>

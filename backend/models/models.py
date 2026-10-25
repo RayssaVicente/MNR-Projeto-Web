@@ -6,17 +6,26 @@ from datetime import datetime
 # TABELA RESPONSÁVEIS
 # =========================
 
+<<<<<<< HEAD
 
 from sqlalchemy.orm import relationship
 
 class Responsavel(Base):
     __tablename__ = "responsaveis"
     id = Column(Integer, primary_key=True, index=True)
+=======
+class Responsavel(Base):
+    __tablename__ = "responsaveis"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+>>>>>>> 43a516fd899629440d4fea43ef70691660a61c2b
     nome = Column(String)
     telefone = Column(String)
     email = Column(String)
     parentesco = Column(String)
 
+<<<<<<< HEAD
 class Aluno(Base):
     __tablename__ = "alunos"
 
@@ -31,10 +40,13 @@ class Aluno(Base):
     responsavel_id = Column(Integer, ForeignKey("responsaveis.id"))
     responsavel = relationship("Responsavel")
 
+=======
+>>>>>>> 43a516fd899629440d4fea43ef70691660a61c2b
 # =========================
 # TABELA ALUNOS
 # =========================
 
+<<<<<<< HEAD
 # class Aluno(Base):
 #     __tablename__ = "alunos"
 
@@ -51,11 +63,30 @@ class Aluno(Base):
 #         Integer,
 #         ForeignKey("responsaveis.id")
 #     )
+=======
+class Aluno(Base):
+    __tablename__ = "alunos"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    nome = Column(String)
+    turma = Column(String)
+
+    foto = Column(String)
+
+    digital_id = Column(Integer, unique=True)
+
+    responsavel_id = Column(
+        Integer,
+        ForeignKey("responsaveis.id")
+    )
+>>>>>>> 43a516fd899629440d4fea43ef70691660a61c2b
 
 # =========================
 # TABELA PRESENÇAS
 # =========================
 
+<<<<<<< HEAD
 # class Presenca(Base):
 #     __tablename__ = "presencas"
 
@@ -72,6 +103,24 @@ class Aluno(Base):
 #     )
 
 #     tipo = Column(String)
+=======
+class Presenca(Base):
+    __tablename__ = "presencas"
+
+    id = Column(Integer, primary_key=True, index=True)
+
+    aluno_id = Column(
+        Integer,
+        ForeignKey("alunos.id")
+    )
+
+    horario = Column(
+        DateTime,
+        default=datetime.utcnow
+    )
+
+    tipo = Column(String)
+>>>>>>> 43a516fd899629440d4fea43ef70691660a61c2b
 
 # =========================
 # TABELA NOTIFICAÇÕES
@@ -116,6 +165,7 @@ class Dispositivo(Base):
 
     status = Column(String)
 
+<<<<<<< HEAD
     ultima_conexao = Column(DateTime)
 
 # =========================
@@ -135,3 +185,6 @@ class Presenca(Base):
     tipo = Column(String)
     data = Column(String)
     
+=======
+    ultima_conexao = Column(DateTime)
+>>>>>>> 43a516fd899629440d4fea43ef70691660a61c2b
